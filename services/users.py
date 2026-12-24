@@ -2,10 +2,8 @@ from schemas.users import UserCreate, UserResponse
 from models.users import User
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
-from hashlib import sha256
+from core.security import hash_password
 
-def hash_password(password: str) -> str:
-    return sha256(password.encode()).hexdigest()
 
 def create_user_service(db: Session, user: UserCreate) -> UserResponse:
     db_user = User(
@@ -27,3 +25,10 @@ def create_user_service(db: Session, user: UserCreate) -> UserResponse:
         phone = db_user.phone,
         created_at = db_user.created_at
     )
+
+
+
+def get_user_service(db: Session) -> User:
+    query = db.query(User)
+
+    return query.all()
