@@ -1,15 +1,17 @@
+from enum import Enum as PyEnum
+
+from sqlalchemy import Column, DateTime, Enum as SAEnum, Integer, String
+
 from core.database import Base
-from sqlalchemy import Column, Integer, String, DateTime, Enum
-from enum import Enum  as PyEnum
 
 
+class CourseCategory(str, PyEnum):
+    Development = "Development"
+    Design = "Design"
+    Marketing = "Marketing"
+    Analytics = "Analytics"
+    Support = "Support"
 
-class CourseCategory(PyEnum):
-    DEVELOPMENT = "Development"
-    DESIGN = "Design"
-    MARKETING = "Marketing"
-    ANALYTICS = "Analytics"
-    SUPPORT = "Support"
 
 class User(Base):
     __tablename__ = "users"
@@ -20,10 +22,18 @@ class User(Base):
     created_at = Column(DateTime, nullable=False)
     password_hash = Column(String, nullable=False)
 
+
 class Course(Base):
     __tablename__ = "courses"
 
-    id = Column(Integer, primary_key= True, nullable= False)
-    name = Column(String, unique= True, nullable= False)
-    category= Column(Enum(CourseCategory), nullable=False)
+    id = Column(Integer, primary_key=True, nullable=False, index=True)
+    name = Column(String, unique=True, nullable=False)
+    category = Column(
+        SAEnum(
+            CourseCategory,
+            name="coursecategory",
+            values_callable=lambda enum_cls: [e.name.upper() for e in enum_cls],
+        ),
+        nullable=False,
+    )
     duration = Column(Integer, nullable=False)

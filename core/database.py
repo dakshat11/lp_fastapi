@@ -1,7 +1,6 @@
 from core.config import settings
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 Base = declarative_base()
 
@@ -10,7 +9,8 @@ DATABASE_URL = settings.DATABASE_URL
 
 engine = create_engine(DATABASE_URL)
 
-SessionLocal = sessionmaker(autocommit= False, bind = engine)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
 
 def get_db():
     db = SessionLocal()
@@ -18,3 +18,4 @@ def get_db():
         yield db
     finally:
         db.close()
+
