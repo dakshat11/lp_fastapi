@@ -4,7 +4,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from core.security import hash_password
+from core.security import hash_password, verify_password, create_access_token, create_refresh_token
 from models.users import Course, User
 from schemas.users import (
     CourseCreate,
@@ -16,6 +16,8 @@ from schemas.users import (
     UserUpdate,
 )
 
+
+from schemas.token import Token
 
 def create_user_service(db: Session, user: UserCreate) -> UserResponse:
     db_user = User(
@@ -146,3 +148,29 @@ def delete_course_service(db: Session, course_id: int) -> MessageResponse:
     db.delete(db_course)
     db.commit()
     return MessageResponse(message=f"Course with id {course_id} deleted successfully.")
+
+
+
+def login_user_service(db:Session, user_cred) -> Token:
+    db_user = db.query(User).filter(User.email == user_cred.email)
+
+    if not db_user or not verify_password(user_cred.password, db_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail = "Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    token_data = {
+        'sub_id' : db_user.id
+    }
+
+    access_token= create_access_token(token_data)
+    refresh_token= create_refresh_token(token_data)
+
+
+    return Token(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        token_type="bearer"
+    )

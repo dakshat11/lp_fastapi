@@ -10,6 +10,7 @@ from schemas.users import (
     UserCreate,
     UserResponse,
     UserUpdate,
+    UserLogin
 )
 from services.users import (
     create_course_service,
@@ -22,9 +23,18 @@ from services.users import (
     get_user_service,
     update_course_service,
     update_user_service,
+
+    login_user_service
 )
+from schemas.token import Token
 
 router = APIRouter()
+
+
+
+@router.post("/login", response_model = Token)
+def login_user(user_cred: UserLogin, db: Session = Depends(get_db)):
+    return login_user_service(user_cred, db)
 
 
 @router.post("/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED, tags=["Users"])

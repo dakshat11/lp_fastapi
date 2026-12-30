@@ -5,6 +5,9 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from models.users import CourseCategory
 
+class UserLogin(BaseModel):
+    email : EmailStr = Field(..., description="Enter your registered email")
+    password: str = Field(..., description="Enter you password")
 
 class UserCreate(BaseModel):
     username: str = Field(..., description="The username of the user", max_length=50)
